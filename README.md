@@ -1,6 +1,6 @@
 # HYM Pro — Advanced Modular Project
 
-এই repository-তে HYM Pro-এর মূল bookmarklet logic প্রথম ধাপে অক্ষত রেখে modular build system তৈরি করা হয়েছে।
+HYM Pro-এর মূল browser bookmarklet-কে ছোট ছোট JavaScript module-এ ভাগ করে build করার repository।
 
 ## Project structure
 
@@ -12,32 +12,46 @@ HYM-Pro-Advanced/
 │   │   └── legacy-core.js
 │   └── modules/
 │       ├── backup.js
+│       ├── config-defaults.js
+│       ├── dom-utils.js
+│       ├── economic-randomizer.js
+│       ├── form-controls.js
+│       ├── form-detection.js
+│       ├── form-inspection.js
+│       ├── hud-position.js
+│       ├── hud-styles.js
+│       ├── nid-parser.js
+│       ├── timer.js
+│       ├── ui-assets.js
 │       └── version.js
 ├── scripts/
 │   └── build.mjs
-├── tests/
-├── .github/workflows/build.yml
+├── .github/workflows/
+│   └── build.yml
 ├── package.json
 └── README.md
 ```
 
-## গুরুত্বপূর্ণ নিরাপত্তা নোট
+## আলাদা করা modules
 
-- `src/core/legacy-core.js` হলো তোমার দেওয়া আসল Automation-এর সংরক্ষিত core। প্রথম ধাপে এর ভিতরের আচরণ rewrite করা হয়নি।
-- `src/modules/backup.js` browser localStorage-এর HYM Pro settings/session/timer/position export ও import করার helper দেয়।
-- GitHub-এ source code থাকলেও browser-এর localStorage data সেখানে নিজে থেকে সংরক্ষিত হয় না। আলাদা JSON backup রাখতে হবে।
-- এই automation-টি নির্দিষ্ট ওয়েবসাইটের DOM/form structure-এর ওপর নির্ভর করতে পারে। Live website-এ ব্যবহারের আগে test/staging-এ পরীক্ষা করবে এবং তথ্য submit করার আগে যাচাই করবে।
-- কোনো password, token, ব্যক্তিগত আবেদনকারীর তথ্য বা secret GitHub-এ commit করবে না।
+| Module | কাজ |
+|---|---|
+| `config-defaults.js` | পুরোনো settings/session default ও localStorage helper |
+| `hud-styles.js` | HUD-এর CSS |
+| `ui-assets.js` | SVG icon ও বাংলা motivational quote |
+| `timer.js` | Timer, pause/resume, reset ও completion popup |
+| `form-detection.js` | কোন form step খোলা আছে তা শনাক্ত করা |
+| `nid-parser.js` | NID/জন্মনিবন্ধন text parsing ও date/age helper |
+| `form-controls.js` | Input, dropdown, checkbox ও radio control |
+| `form-inspection.js` | Family member card ও required field শনাক্ত করা |
+| `dom-utils.js` | DOM visibility, text normalization ও shared browser helper |
+| `hud-position.js` | HUD drag, saved position ও screen boundary |
+| `economic-randomizer.js` | ২,৫০০ টাকার random expense allocation |
+| `backup.js` | Settings/session/timer/position backup ও restore |
 
-## GitHub-এ শুরু
+## Build ও পরীক্ষা
 
-1. GitHub-এ `HYM-Pro-Advanced` নামে **Private** repository তৈরি করো।
-2. এই ZIP-এর ভেতরের সব ফাইল repository-তে upload করো (folder structure অক্ষত রাখবে)।
-3. প্রথম commit message দাও: `chore: preserve original HYM Pro core and add modular build`.
-4. GitHub-এর **Actions** tab-এ `Build HYM Pro` workflow সফল হয়েছে কি না দেখো।
-5. সফল হলে Actions run-এর Artifacts থেকে `hym-pro-build` নামের build artifact নামিয়ে নাও।
-
-## Local build (যদি Node.js থাকে)
+Node.js environment-এ চালাও:
 
 ```bash
 npm install
@@ -45,11 +59,9 @@ npm run check
 npm run build
 ```
 
-ফলাফল:
-- `dist/hym-pro.js`
-- `dist/hym-pro.bookmarklet.txt`
+GitHub Actions-ও Pull Request ও main branch push-এ syntax check এবং build চালায়। সফল build-এর artifact Actions run থেকে পাওয়া যাবে।
 
-## Backup helper
+## Backup
 
 Build চালু হওয়ার পর browser console থেকে:
 
@@ -57,29 +69,30 @@ Build চালু হওয়ার পর browser console থেকে:
 HYMPro.backup.download()
 ```
 
-Backup restore করতে JSON ফাইলের object নিয়ে:
+Backup restore করতে JSON object দিয়ে:
 
 ```js
 HYMPro.backup.import(backupObject)
 ```
 
-Restore-এর পর page reload করো। Import করার আগে backup JSON-এর উৎস যাচাই করবে।
+Restore-এর পর page reload করো। Backup JSON-এর উৎস যাচাই করে নেবে।
 
-## পরবর্তী migration plan
+## Compatibility ও সতর্কতা
 
-1. **Phase 1 (এই build):** original core preserve + project structure + build + backup helpers.
-2. **Phase 2:** original code-এর UI/HUD, timer, DOM detection, form operations আলাদা modules-এ extract করা; প্রতিটি extraction-এর পর behavior test.
-3. **Phase 3:** automated tests, release tags, changelog, rollback.
-4. **Phase 4:** GitHub Pages বা অন্য trusted hosting থেকে versioned loader/deployment, যদি target website ও browser policy-তে উপযুক্ত হয়.
+- পুরোনো `dss_*` localStorage key এবং settings/session data compatibility বজায় রাখার চেষ্টা করা হয়েছে।
+- Source code GitHub-এ থাকা মানে browser-এর localStorage data GitHub-এ সংরক্ষিত হওয়া নয়। আলাদা backup রাখতে হবে।
+- Automation নির্দিষ্ট website-এর form/DOM structure-এর ওপর নির্ভর করে। Live application-এ ব্যবহার করার আগে test/staging-এ পরীক্ষা করো এবং submit করার আগে সব তথ্য যাচাই করো।
+- Password, access token বা ব্যক্তিগত আবেদনকারীর তথ্য repository-তে commit করবে না।
 
-এখনই Phase 2-তে না গিয়ে প্রথমে এই preserved build-এর syntax/build validation এবং target website-এ manual smoke test সম্পন্ন করো।
+## Migration status
 
+Phase 2-তে UI/HUD, timer, form detection, NID parsing, form controls, form inspection, DOM utilities, HUD positioning এবং expense randomizer আলাদা modules-এ নেওয়া হয়েছে। প্রতিটি merged extraction-এর পর GitHub Actions syntax check ও bundle build সফল হয়েছে।
 
-## Phase 2 progress
+**এখনো `src/core/legacy-core.js`-এ HUD rendering, form-এর ধাপভিত্তিক autofill UI এবং automation/event orchestration-এর কিছু বড় অংশ আছে।** এগুলো পরবর্তী ধাপে dependency বুঝে একে একে আলাদা করা হবে; সবকিছু একসঙ্গে সরানো হবে না।
 
-- Extracted default configuration/session values and guarded localStorage read/write helpers into `src/modules/config-defaults.js`, preserving the existing storage keys and defaults.
+## পরবর্তী ধাপ
 
-- Extracted the HUD stylesheet verbatim into `src/modules/hud-styles.js`.
-- `src/core/legacy-core.js` now imports the stylesheet module; the UI markup, timer, form detection, autofill, event handling, and automation behavior remain in the preserved core for later dependency-aware extraction.
-- The syntax-check script now checks the new stylesheet module as well.
-- Work is isolated on branch `phase-2/modular-ui-css`; `main` is unchanged.
+1. Step-wise autofill actions আলাদা module-এ নেওয়া।
+2. HUD rendering/UI আলাদা করা।
+3. Automation observer, click handler ও orchestration আলাদা করা।
+4. Automated behavior tests এবং release/rollback ব্যবস্থা যোগ করা।
