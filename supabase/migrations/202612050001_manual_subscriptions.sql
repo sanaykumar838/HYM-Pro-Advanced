@@ -89,3 +89,63 @@ grant select on public.hym_subscriptions to authenticated;
 grant select on public.subscription_plans to anon, authenticated;
 grant select, insert on public.payment_submissions to authenticated;
 grant update on public.payment_submissions to authenticated;
+
+
+-- Atomic approval: lock the pending request, create/extend access, and mark paid
+-- in one database transaction so retries cannot partially activate a payment.
+create or replace function public.approve_hym_payment(p_submission_id uuid, p_admin_id uuid)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_payment public.payment_submissions%rowtype;
+  v_days integer;
+  v_start timestamptz;
+  v_expiry timestamptz;
+begin
+  if not exists (select 1 from public.hym_admins where user_id = p_admin_id) then
+    raise exception 'admin access denied';
+  end if;
+
+  select * into v_payment
+  from public.payment_submissions
+  where id = p_submission_id
+  for update;
+
+  if not found or v_payment.status <> 'pending' then
+    raise exception 'pending payment not found';
+  end if;
+
+  select duration_days into v_days
+  from public.subscription_plans
+  where id = v_payment.plan_id and active = true;
+
+  if v_days is null then raise exception 'active plan not found'; end if;
+
+  select expires_at into v_start
+  from public.hym_subscriptions
+  where user_id = v_payment.user_id and status = 'active'
+    and expires_at > now()
+  order by expires_at desc limit 1;
+
+  v_start := coalesce(v_start, now());
+  v_expiry := v_start + make_interval(days => v_days);
+
+  insert into public.hym_subscriptions (
+    user_id, plan_id, payment_submission_id, starts_at, expires_at, status
+  ) values (
+    v_payment.user_id, v_payment.plan_id, v_payment.id, v_start, v_expiry, 'active'
+  );
+
+  update public.payment_submissions
+  set status = 'approved', reviewed_by = p_admin_id, reviewed_at = now()
+  where id = p_submission_id;
+
+  return jsonb_build_object('status', 'approved', 'expires_at', v_expiry);
+end;
+$$;
+
+revoke all on function public.approve_hym_payment(uuid, uuid) from public, anon, authenticated;
+grant execute on function public.approve_hym_payment(uuid, uuid) to service_role;
