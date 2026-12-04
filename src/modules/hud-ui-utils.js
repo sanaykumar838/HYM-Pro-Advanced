@@ -1,0 +1,6 @@
+/** HUD step labels and small reusable DOM button helpers. */
+export const STEP_TITLES = {s1:'ধাপ ১ · যাচাইকরণ',s2:'ধাপ ২ · ব্যক্তিগত',s3:'ধাপ ৩ · ছবি (ম্যানুয়াল)',s4:'ধাপ ৪ · যোগাযোগ',sProg:'ধাপ ৫ · প্রোগ্রাম',s5:'ধাপ ৬ · ব্যাংক/এমএফএস',s6:'ধাপ ৭ · যোগ্যতা',s7:'ধাপ ৮ · পারিবারিক',sEco:'ধাপ ৯ · অর্থ ব্যবহার',sDone:'জমা সম্পন্ন',other:'DSS Pro'};
+export function createHudUiUtils({ document: d, norm, arrify }) {
+const mk=(tag,cls,txt,fn)=>{const el=d.createElement(tag);if(cls)el.className=cls;if(txt!==undefined)el.innerText=txt;if(fn)el.onclick=fn;return el;};const mkIc=(svg,ttl,fn)=>{const b=mk('button','dh-ic',undefined,fn);b.innerHTML=svg;b.title=ttl;return b;};const flashBtn=(btn,isErr=false)=>{if(!btn)return;const c=isErr?'dh-err':'dh-pop';btn.classList.remove('dh-pop','dh-err');void btn.offsetWidth;btn.classList.add(c);setTimeout(()=>btn.classList.remove(c),560);};const pickBestIdx=(cur,items)=>{const v=norm(cur).toLowerCase();if(!v)return-1;for(let i=0;i<items.length;i++){const cs=arrify(items[i]).map(x=>norm(x).toLowerCase());if(cs.some(c=>c===v))return i;}let bi=-1,bl=0;for(let i=0;i<items.length;i++){const cs=arrify(items[i]).map(x=>norm(x).toLowerCase());for(const c of cs){if(c&&v.includes(c)&&c.length>bl){bl=c.length;bi=i;}}}return bi;};
+return { mk, mkIc, flashBtn, pickBestIdx };
+}
