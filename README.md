@@ -20,7 +20,10 @@ HYM-Pro-Advanced/
 │       ├── form-inspection.js
 │       ├── hud-position.js
 │       ├── hud-styles.js
+│       ├── hud-ui-utils.js
+│       ├── nid-autofill.js
 │       ├── nid-parser.js
+│       ├── automation-observer.js
 │       ├── timer.js
 │       ├── ui-assets.js
 │       └── version.js
@@ -46,6 +49,9 @@ HYM-Pro-Advanced/
 | `form-inspection.js` | Family member card ও required field শনাক্ত করা |
 | `dom-utils.js` | DOM visibility, text normalization ও shared browser helper |
 | `hud-position.js` | HUD drag, saved position ও screen boundary |
+| `hud-ui-utils.js` | HUD step title ও ছোট button helper |
+| `automation-observer.js` | DOM change, new-survey click ও timer refresh observer |
+| `nid-autofill.js` | Applicant ও family member-এর NID field fill helper |
 | `economic-randomizer.js` | ২,৫০০ টাকার random expense allocation |
 | `backup.js` | Settings/session/timer/position backup ও restore |
 
@@ -86,7 +92,7 @@ Restore-এর পর page reload করো। Backup JSON-এর উৎস য�
 
 ## Migration status
 
-Phase 2-তে UI/HUD, timer, form detection, NID parsing, form controls, form inspection, DOM utilities, HUD positioning এবং expense randomizer আলাদা modules-এ নেওয়া হয়েছে। প্রতিটি merged extraction-এর পর GitHub Actions syntax check ও bundle build সফল হয়েছে।
+Phase 2-তে UI/HUD assets, timer, form detection, NID parsing ও autofill, form controls, form inspection, DOM utilities, HUD positioning, automation observer এবং expense randomizer আলাদা modules-এ নেওয়া হয়েছে। প্রতিটি merged extraction-এর পর GitHub Actions syntax check ও bundle build সফল হয়েছে।
 
 **এখনো `src/core/legacy-core.js`-এ HUD rendering, form-এর ধাপভিত্তিক autofill UI এবং automation/event orchestration-এর কিছু বড় অংশ আছে।** এগুলো পরবর্তী ধাপে dependency বুঝে একে একে আলাদা করা হবে; সবকিছু একসঙ্গে সরানো হবে না।
 
