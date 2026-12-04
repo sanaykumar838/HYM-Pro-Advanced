@@ -31,7 +31,7 @@ export async function fillBankDetails({ document, branch, setSelect, setRadio, w
   if (r1 === '❌') r1 = await setRadio(['অ্যাকাউন্টের মালিকানা', 'একাউন্টের মালিকানা', 'মালিকানা'], ['নিজ', 'নিজস্ব']);
   await wait(110);
   onProgress(80);
-  const r2 = await setSelect(['শাখার নাম', 'ব্যাংক শাখা', 'শাখা'], [branch, branch.replace(/\\s*শাখা$/, '')], document, [], true);
+  const r2 = await setSelect(['শাখার নাম', 'ব্যাংক শাখা', 'শাখা'], [branch, branch.replace(/\s*শাখা$/, '')], document, [], true);
   onProgress(100);
   return `মালিকানা:${r1} শাখা:${r2}`;
 }
