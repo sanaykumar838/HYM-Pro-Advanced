@@ -5,6 +5,7 @@ import { createNidParser } from "../src/modules/nid-parser.js";
 import { detectFormStep } from "../src/modules/form-detection.js";
 import { DEFAULT_CONFIG, DEFAULT_SESSION, readStorage, writeStorage } from "../src/modules/config-defaults.js";
 import { getBackupKeys, exportBackup, importBackupObject } from "../src/modules/backup.js";
+import { fillFamilyDetails, fillContactDetails, fillBankDetails } from "../src/modules/step-autofill.js";
 
 test("expense allocation always totals 2,500 BDT and respects child mode", () => {
   for (let i = 0; i < 500; i++) {
@@ -101,4 +102,43 @@ test("backup export/import remains limited to the legacy HYM storage keys", () =
   assert.equal(values.get("dss_v2_cfg"), '{"thm":"sage"}');
   assert.equal(values.has("unrelated"), false);
   assert.throws(() => importBackupObject({ app: "other", data: {} }), /বৈধ HYM Pro backup/);
+});
+
+test("step autofill helpers preserve field order, fallbacks, and wait timing", async () => {
+  const calls = [];
+  const setValue = (field, value) => { calls.push(["value", field, value]); return "✅"; };
+  const setSelect = async (...args) => { calls.push(["select", ...args]); return "❌"; };
+  const setRadio = async (...args) => { calls.push(["radio", ...args]); return "✅"; };
+  const wait = async ms => { calls.push(["wait", ms]); };
+  const progress = value => calls.push(["progress", value]);
+  const document = {};
+
+  const family = await fillFamilyDetails({
+    saved: { fBn: "পিতা", fEn: "Father", mBn: "মাতা", mEn: "Mother", mob: "01700000000" },
+    findInput: (...args) => { calls.push(["find", ...args]); return args[0]; },
+    setValue, setSelect, religion: "ইসলাম", onProgress: progress
+  });
+  assert.equal(family, "F:✅/✅ M:✅/✅ Mob:✅ বিবাহ:❌ ধর্ম:❌");
+  assert.deepEqual(calls.filter(x => x[0] === "progress").map(x => x[1]), [20, 65, 100]);
+  assert.deepEqual(calls.filter(x => x[0] === "find").map(x => x[1]), [
+    "পিতার নাম (বাংলা)", "পিতার নাম (ইংরেজি)", "মাতার নাম (বাংলা)", "মাতার নাম (ইংরেজি)", "মোবাইল নম্বর"
+  ]);
+
+  calls.length = 0;
+  const contact = await fillContactDetails({
+    document, postCode: "6752", village: "রুপসী",
+    findInput: (...args) => { calls.push(["find", ...args]); return args[0]; },
+    setValue, wait, setCheckbox: async (...args) => { calls.push(["checkbox", ...args]); return "✅"; },
+    onProgress: progress
+  });
+  assert.equal(contact, "কোড:✅ গ্রাম:✅ একই:✅");
+  assert.ok(calls.some(x => x[0] === "wait" && x[1] === 90));
+  assert.deepEqual(calls.filter(x => x[0] === "progress").map(x => x[1]), [30, 75, 100]);
+
+  calls.length = 0;
+  const bank = await fillBankDetails({ document, branch: "শাহজাদপুর শাখা", setSelect, setRadio, wait, onProgress: progress });
+  assert.equal(bank, "মালিকানা:✅ শাখা:❌");
+  assert.equal(calls.filter(x => x[0] === "radio").length, 1);
+  assert.ok(calls.some(x => x[0] === "wait" && x[1] === 110));
+  assert.deepEqual(calls.filter(x => x[0] === "progress").map(x => x[1]), [40, 80, 100]);
 });
