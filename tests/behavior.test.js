@@ -182,7 +182,7 @@ test("NID autofill preserves applicant/member field mapping and identity-type wa
   });
   const applicant = api.fillPrimaryNid({ bn: "রহিম", en: "Rahim", nid: "1234567890123", dob: "01/01/1990" });
   assert.equal(applicant.r1, "✅");
-  assert.ok(calls.some(x => x[0] === "value" && x[1] === "জাতীয় পরিচিতি নম্বর" && x[2] === "1234567890123-fixed"));
+  assert.ok(calls.some(x => x[0] === "value" && Array.isArray(x[1]) && x[1].includes("জাতীয় পরিচিতি নম্বর") && x[2] === "1234567890123-fixed"));
 
   calls.length = 0;
   const member = await api.fillMemberNid({ bn: "করিম", en: "Karim", fBn: "পিতা", mBn: "মাতা", dob: "02/02/2000", nid: "12345678901234567", idType: "brc" }, {});
