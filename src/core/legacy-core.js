@@ -1,6 +1,8 @@
 import { UI_ICONS, MOTIVATIONAL_QUOTES } from "../modules/ui-assets.js";
 import { fillFamilyDetails, fillContactDetails, fillBankDetails } from "../modules/step-autofill.js";
 import { createAutomationQueue } from "../modules/automation-queue.js";
+import { createNidAutofill } from "../modules/nid-autofill.js";
+import { createAutomationObserver } from "../modules/automation-observer.js";
 import { createTimerController } from "../modules/timer.js";
 import { detectFormStep } from "../modules/form-detection.js";
 import { createNidParser } from "../modules/nid-parser.js";
