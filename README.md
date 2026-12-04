@@ -126,3 +126,8 @@ git push origin v1.0.1
 The release workflow runs syntax checks, behavior tests, and the production build, then publishes both `hym-pro.js` and `hym-pro.bookmarklet.txt` as versioned GitHub Release assets.
 
 To roll back, open the repository's **Releases** page, choose the last known-good version, download its `hym-pro.bookmarklet.txt`, and replace the currently installed bookmarklet with that version. This restores the previously built code without rewriting Git history or deleting browser storage. Keep a separate HYM Pro data backup before changing versions.
+
+
+## Android tablet bookmark loader
+
+After a versioned GitHub Release is published, copy the single line from `bookmark-loader.txt` into the URL field of a browser bookmark. The bookmark loads the latest `hym-pro.js` release asset, so the bookmark URL stays the same for future releases. Internet access is required. Some websites may block external scripts through their Content Security Policy; on those pages the loader may not run. Review all autofilled information yourself and do not use the loader to submit an application automatically.
