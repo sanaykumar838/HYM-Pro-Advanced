@@ -6,7 +6,7 @@
   "description": "Modular source project for HYM Pro Automation",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node --check src/entry.js && node --check src/core/legacy-core.js && node --check src/modules/backup.js"
+    "check": "node --check src/entry.js && node --check src/core/legacy-core.js && node --check src/modules/backup.js && node --check src/modules/hud-styles.js"
   },
   "devDependencies": {
     "esbuild": "^0.25.0"
