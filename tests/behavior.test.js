@@ -6,6 +6,7 @@ import { detectFormStep } from "../src/modules/form-detection.js";
 import { DEFAULT_CONFIG, DEFAULT_SESSION, readStorage, writeStorage } from "../src/modules/config-defaults.js";
 import { getBackupKeys, exportBackup, importBackupObject } from "../src/modules/backup.js";
 import { fillFamilyDetails, fillContactDetails, fillBankDetails } from "../src/modules/step-autofill.js";
+import { createAutomationQueue } from "../src/modules/automation-queue.js";
 
 test("expense allocation always totals 2,500 BDT and respects child mode", () => {
   for (let i = 0; i < 500; i++) {
@@ -141,4 +142,27 @@ test("step autofill helpers preserve field order, fallbacks, and wait timing", a
   assert.equal(calls.filter(x => x[0] === "radio").length, 1);
   assert.ok(calls.some(x => x[0] === "wait" && x[1] === 110));
   assert.deepEqual(calls.filter(x => x[0] === "progress").map(x => x[1]), [40, 80, 100]);
+});
+
+test("automation queue serializes tasks and preserves error/progress callbacks", async () => {
+  const events = [];
+  const scheduled = [];
+  const queue = createAutomationQueue({
+    setStatus: value => events.push(["status", value]),
+    setProgress: value => events.push(["progress", value]),
+    schedule: (callback, delay) => scheduled.push({ callback, delay })
+  });
+
+  await Promise.all([
+    queue.run(async () => { events.push(["task", 1]); }),
+    queue.run(async () => { events.push(["task", 2]); })
+  ]);
+  await queue.run(async () => { throw new Error("test failure"); });
+
+  assert.deepEqual(events.filter(x => x[0] === "task"), [["task", 1], ["task", 2]]);
+  assert.ok(events.some(x => x[0] === "status" && x[1] === "Error: test failure"));
+  assert.equal(scheduled.length, 3);
+  assert.ok(scheduled.every(x => x.delay === 500));
+  scheduled.forEach(x => x.callback());
+  assert.equal(events.filter(x => x[0] === "progress" && x[1] === 0).length, 3);
 });
