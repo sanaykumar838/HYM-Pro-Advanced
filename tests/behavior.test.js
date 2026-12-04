@@ -166,3 +166,64 @@ test("automation queue serializes tasks and preserves error/progress callbacks",
   scheduled.forEach(x => x.callback());
   assert.equal(events.filter(x => x[0] === "progress" && x[1] === 0).length, 3);
 });
+
+
+test("NID autofill preserves applicant/member field mapping and identity-type wait", async () => {
+  const { createNidAutofill } = await import("../src/modules/nid-autofill.js");
+  const calls = [];
+  const api = createNidAutofill({
+    document: {},
+    findInput: (label, scope) => ({ label, scope }),
+    setValue: (field, value) => { calls.push(["value", field.label, value]); return "✅"; },
+    fixNid13: value => value + "-fixed",
+    setRadio: async (...args) => { calls.push(["radio", ...args]); return "✅"; },
+    wait: async ms => calls.push(["wait", ms]),
+    isVisible: () => true
+  });
+  const applicant = api.fillPrimaryNid({ bn: "রহিম", en: "Rahim", nid: "1234567890123", dob: "01/01/1990" });
+  assert.equal(applicant.r1, "✅");
+  assert.ok(calls.some(x => x[0] === "value" && x[1] === "জাতীয় পরিচিতি নম্বর" && x[2] === "1234567890123-fixed"));
+
+  calls.length = 0;
+  const member = await api.fillMemberNid({ bn: "করিম", en: "Karim", fBn: "পিতা", mBn: "মাতা", dob: "02/02/2000", nid: "12345678901234567", idType: "brc" }, {});
+  assert.equal(member.r6, "✅");
+  assert.ok(calls.some(x => x[0] === "radio" && x[1] === "পরিচয় পত্রের ধরন"));
+  assert.ok(calls.some(x => x[0] === "wait" && x[1] === 240));
+  assert.ok(calls.some(x => x[0] === "value" && x[1] === "জন্মনিবন্ধন নম্বর"));
+});
+
+test("automation observer updates step and preserves completion handling", () => {
+  const { createAutomationObserver } = await import("../src/modules/automation-observer.js");
+  const events = [];
+  const timer = { run: true, did: "", done: false, el: 0 };
+  let step = "s1";
+  const observer = createAutomationObserver({
+    document: { activeElement: null },
+    window: {},
+    getDraftId: () => "draft-123",
+    timer,
+    getElapsed: () => 1500,
+    saveTimer: () => events.push("save"),
+    updateClock: () => events.push("clock"),
+    showCompletion: () => events.push("complete"),
+    resetTimer: () => events.push("reset"),
+    getFamilyId: () => "family-1",
+    detectForm: () => "s2",
+    getCards: () => [],
+    syncChild: () => events.push("sync"),
+    getCurrentStep: () => step,
+    setCurrentStep: value => { step = value; },
+    getLastCount: () => -1,
+    setLastCount: value => events.push(["count", value]),
+    isConfigOpen: () => false,
+    render: () => events.push("render"),
+    hud: { contains: () => false },
+    clampPosition: () => {},
+    normalize: value => String(value || "")
+  });
+  observer.checkStep();
+  assert.equal(step, "s2");
+  assert.equal(timer.did, "draft-123");
+  assert.ok(events.includes("save"));
+  assert.ok(events.includes("render"));
+});
