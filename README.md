@@ -77,6 +77,8 @@ Restore-এর পর page reload করো। Import করার আগে bac
 
 ## Phase 2 progress
 
+- Extracted default configuration/session values and guarded localStorage read/write helpers into `src/modules/config-defaults.js`, preserving the existing storage keys and defaults.
+
 - Extracted the HUD stylesheet verbatim into `src/modules/hud-styles.js`.
 - `src/core/legacy-core.js` now imports the stylesheet module; the UI markup, timer, form detection, autofill, event handling, and automation behavior remain in the preserved core for later dependency-aware extraction.
 - The syntax-check script now checks the new stylesheet module as well.
