@@ -189,7 +189,7 @@ test("NID autofill preserves applicant/member field mapping and identity-type wa
   assert.equal(member.r6, "✅");
   assert.ok(calls.some(x => x[0] === "radio" && x[1] === "পরিচয় পত্রের ধরন"));
   assert.ok(calls.some(x => x[0] === "wait" && x[1] === 240));
-  assert.ok(calls.some(x => x[0] === "value" && x[1] === "জন্মনিবন্ধন নম্বর"));
+  assert.ok(calls.some(x => x[0] === "value" && Array.isArray(x[1]) && x[1].includes("জন্মনিবন্ধন নম্বর")));
 });
 
 test("automation observer updates step and preserves completion handling", async () => {
