@@ -136,3 +136,8 @@ After a versioned GitHub Release is published, copy the single line from `bookma
 ## Architecture and feature development guide
 
 For a practical map of the current codebase, module responsibilities, feature-development workflow, testing checklist, privacy rules, and definition of done, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). To propose a feature without writing code, use [docs/FEATURE_REQUEST_TEMPLATE.md](docs/FEATURE_REQUEST_TEMPLATE.md).
+
+
+## Manual subscriptions
+
+The manual payment subscription backend foundation, database migration, Edge Functions, security model, and setup requirements are documented in [docs/MANUAL_SUBSCRIPTIONS.md](docs/MANUAL_SUBSCRIPTIONS.md). The backend must be configured in a Supabase project before customer use; do not put the service-role key in the bookmarklet.
