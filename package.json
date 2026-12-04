@@ -6,7 +6,7 @@
   "description": "Modular source project for HYM Pro Automation",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node --check src/entry.js && node --check src/core/legacy-core.js && node --check src/modules/backup.js && node --check src/modules/hud-styles.js && node --check src/modules/config-defaults.js && node --check src/modules/timer.js && node --check src/modules/form-detection.js && node --check src/modules/nid-parser.js && node --check src/modules/form-controls.js && node --check src/modules/form-inspection.js && node --check src/modules/dom-utils.js && node --check src/modules/hud-position.js && node --check src/modules/economic-randomizer.js && node --check src/modules/hud-ui-utils.js && node --check src/modules/automation-observer.js && node --check src/modules/nid-autofill.js && node --check src/modules/step-autofill.js",
+    "check": "node --check src/entry.js && node --check src/core/legacy-core.js && node --check src/modules/backup.js && node --check src/modules/hud-styles.js && node --check src/modules/config-defaults.js && node --check src/modules/timer.js && node --check src/modules/form-detection.js && node --check src/modules/nid-parser.js && node --check src/modules/form-controls.js && node --check src/modules/form-inspection.js && node --check src/modules/dom-utils.js && node --check src/modules/hud-position.js && node --check src/modules/economic-randomizer.js && node --check src/modules/hud-ui-utils.js && node --check src/modules/automation-observer.js && node --check src/modules/nid-autofill.js && node --check src/modules/step-autofill.js && node --check src/modules/automation-queue.js",
     "test": "node --test"
   },
   "devDependencies": {
