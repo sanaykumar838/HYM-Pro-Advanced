@@ -37,7 +37,7 @@ test("NID parser preserves Bengali and English name pairs and labeled identity d
     "মাতা: আয়েশা (Ayesha)",
     "জন্ম তারিখ: 05/07/1990",
     "মোবাইল: 01712345678",
-    "NID: 123456789012"
+    "NID: 1234567890"
   ].join("\n"));
 
   assert.equal(parsed.bn, "রহিম");
@@ -48,7 +48,7 @@ test("NID parser preserves Bengali and English name pairs and labeled identity d
   assert.equal(parsed.mEn, "Ayesha");
   assert.equal(parsed.dob, "05/07/1990");
   assert.equal(parsed.mob, "01712345678");
-  assert.equal(parsed.nid, "123456789012");
+  assert.equal(parsed.nid, "1234567890");
 });
 
 test("form detection keeps the existing step priority and labels", () => {
