@@ -73,3 +73,11 @@ Restore-এর পর page reload করো। Import করার আগে bac
 4. **Phase 4:** GitHub Pages বা অন্য trusted hosting থেকে versioned loader/deployment, যদি target website ও browser policy-তে উপযুক্ত হয়.
 
 এখনই Phase 2-তে না গিয়ে প্রথমে এই preserved build-এর syntax/build validation এবং target website-এ manual smoke test সম্পন্ন করো।
+
+
+## Phase 2 progress
+
+- Extracted the HUD stylesheet verbatim into `src/modules/hud-styles.js`.
+- `src/core/legacy-core.js` now imports the stylesheet module; the UI markup, timer, form detection, autofill, event handling, and automation behavior remain in the preserved core for later dependency-aware extraction.
+- The syntax-check script now checks the new stylesheet module as well.
+- Work is isolated on branch `phase-2/modular-ui-css`; `main` is unchanged.
