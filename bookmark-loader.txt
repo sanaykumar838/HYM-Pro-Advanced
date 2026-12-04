@@ -1,0 +1,1 @@
+javascript:(()=>{const u="https://github.com/sanaykumar838/HYM-Pro-Advanced/releases/latest/download/hym-pro.js";const s=document.createElement("script");s.src=u;s.onload=()=>console.info("HYM Pro loaded");s.onerror=()=>alert("HYM Pro load failed. Check the latest release and internet connection.");(document.head||document.documentElement).appendChild(s)})();
