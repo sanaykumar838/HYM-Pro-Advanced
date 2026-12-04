@@ -131,3 +131,8 @@ To roll back, open the repository's **Releases** page, choose the last known-goo
 ## Android tablet bookmark loader
 
 After a versioned GitHub Release is published, copy the single line from `bookmark-loader.txt` into the URL field of a browser bookmark. The bookmark loads the latest `hym-pro.js` release asset, so the bookmark URL stays the same for future releases. Internet access is required. Some websites may block external scripts through their Content Security Policy; on those pages the loader may not run. Review all autofilled information yourself and do not use the loader to submit an application automatically.
+
+
+## Architecture and feature development guide
+
+For a practical map of the current codebase, module responsibilities, feature-development workflow, testing checklist, privacy rules, and definition of done, see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). To propose a feature without writing code, use [docs/FEATURE_REQUEST_TEMPLATE.md](docs/FEATURE_REQUEST_TEMPLATE.md).
