@@ -192,7 +192,7 @@ test("NID autofill preserves applicant/member field mapping and identity-type wa
   assert.ok(calls.some(x => x[0] === "value" && x[1] === "জন্মনিবন্ধন নম্বর"));
 });
 
-test("automation observer updates step and preserves completion handling", () => {
+test("automation observer updates step and preserves completion handling", async () => {
   const { createAutomationObserver } = await import("../src/modules/automation-observer.js");
   const events = [];
   const timer = { run: true, did: "", done: false, el: 0 };
