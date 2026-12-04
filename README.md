@@ -1,75 +1,12 @@
-# HYM Pro — Advanced Modular Project
+# Test plan
 
-এই repository-তে HYM Pro-এর মূল bookmarklet logic প্রথম ধাপে অক্ষত রেখে modular build system তৈরি করা হয়েছে।
+Before deploying each release:
 
-## Project structure
-
-```text
-HYM-Pro-Advanced/
-├── src/
-│   ├── entry.js
-│   ├── core/
-│   │   └── legacy-core.js
-│   └── modules/
-│       ├── backup.js
-│       └── version.js
-├── scripts/
-│   └── build.mjs
-├── tests/
-├── .github/workflows/build.yml
-├── package.json
-└── README.md
-```
-
-## গুরুত্বপূর্ণ নিরাপত্তা নোট
-
-- `src/core/legacy-core.js` হলো তোমার দেওয়া আসল Automation-এর সংরক্ষিত core। প্রথম ধাপে এর ভিতরের আচরণ rewrite করা হয়নি।
-- `src/modules/backup.js` browser localStorage-এর HYM Pro settings/session/timer/position export ও import করার helper দেয়।
-- GitHub-এ source code থাকলেও browser-এর localStorage data সেখানে নিজে থেকে সংরক্ষিত হয় না। আলাদা JSON backup রাখতে হবে।
-- এই automation-টি নির্দিষ্ট ওয়েবসাইটের DOM/form structure-এর ওপর নির্ভর করতে পারে। Live website-এ ব্যবহারের আগে test/staging-এ পরীক্ষা করবে এবং তথ্য submit করার আগে যাচাই করবে।
-- কোনো password, token, ব্যক্তিগত আবেদনকারীর তথ্য বা secret GitHub-এ commit করবে না।
-
-## GitHub-এ শুরু
-
-1. GitHub-এ `HYM-Pro-Advanced` নামে **Private** repository তৈরি করো।
-2. এই ZIP-এর ভেতরের সব ফাইল repository-তে upload করো (folder structure অক্ষত রাখবে)।
-3. প্রথম commit message দাও: `chore: preserve original HYM Pro core and add modular build`.
-4. GitHub-এর **Actions** tab-এ `Build HYM Pro` workflow সফল হয়েছে কি না দেখো।
-5. সফল হলে Actions run-এর Artifacts থেকে `hym-pro-build` নামের build artifact নামিয়ে নাও।
-
-## Local build (যদি Node.js থাকে)
-
-```bash
-npm install
-npm run check
-npm run build
-```
-
-ফলাফল:
-- `dist/hym-pro.js`
-- `dist/hym-pro.bookmarklet.txt`
-
-## Backup helper
-
-Build চালু হওয়ার পর browser console থেকে:
-
-```js
-HYMPro.backup.download()
-```
-
-Backup restore করতে JSON ফাইলের object নিয়ে:
-
-```js
-HYMPro.backup.import(backupObject)
-```
-
-Restore-এর পর page reload করো। Import করার আগে backup JSON-এর উৎস যাচাই করবে।
-
-## পরবর্তী migration plan
-
-1. **Phase 1 (এই build):** original core preserve + project structure + build + backup helpers.
-2. **Phase 2:** original code-এর UI/HUD, timer, DOM detection, form operations আলাদা modules-এ extract করা; প্রতিটি extraction-এর পর behavior test.
-3. **Phase 3:** automated tests, release tags, changelog, rollback.
-4. **Phase 4:** GitHub Pages বা অন্য trusted hosting থেকে versioned loader/deployment, যদি target website ও browser policy-তে উপযুক্ত হয়.
-
-এখনই Phase 2-তে না গিয়ে প্রথমে এই preserved build-এর syntax/build validation এবং target website-এ manual smoke test সম্পন্ন করো।
+- Confirm the HUD appears once after running the bookmarklet.
+- Confirm re-running it does not duplicate timers, observers, listeners, or HUD.
+- Confirm all four themes render.
+- Confirm existing saved settings/session/timer/position remain intact.
+- Export a backup, clear test data only, then restore and verify it.
+- Test each form step on a non-production/test record where possible.
+- Confirm no unexpected form submission occurs.
+- Confirm the final build artifact can be copied into the bookmarklet workflow.
