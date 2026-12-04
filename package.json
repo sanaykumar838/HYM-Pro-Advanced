@@ -1,0 +1,14 @@
+{
+  "name": "hym-pro-advanced",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Modular source project for HYM Pro Automation",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "node --check src/entry.js && node --check src/core/legacy-core.js && node --check src/modules/backup.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
